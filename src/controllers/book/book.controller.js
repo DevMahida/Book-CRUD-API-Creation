@@ -32,7 +32,7 @@ const createBookController = async (req, res) => {
 
 }
 
-const RetrieveBooksController = async (req, res) => {
+const retrieveBooksController = async (req, res) => {
     try {
 
         console.log("Book Retrieval API");
@@ -46,4 +46,61 @@ const RetrieveBooksController = async (req, res) => {
     }
 }
 
-module.exports = { createBookController, RetrieveBooksController }
+const deleteBookController = async (req, res) => {
+
+    try {
+
+        const { id } = req.params;
+
+        console.log(`Book Deletion API`);
+
+        let bookExist = await Book.findById(id);
+
+        if (!bookExist) {
+            return rejectResponse(res, 404, `Invalid ID or Record is already been deleted!`, false, null)
+        }
+
+        const record = await Book.findByIdAndDelete(id);
+
+        return res.status(200).json({ message: 'Book data deleted!', status: true, data: record });
+
+
+    } catch (error) {
+        return rejectResponse(res, 500, `Server Error:- ${error}`)
+    }
+
+};
+
+
+
+// using findOneAndReplace method so entire object have to be passed
+// for updating a perticular field findOneAndUpdate or findByIdAndUpdate is used
+// in current code sending whole object rather then signle field
+
+const updateBookController = async (req, res) => {
+
+    try {
+
+        console.log(`Book Update API`);
+
+        const { id } = req.query;
+        const data = req.body;
+
+        let bookExist = await Book.findById(id);
+
+        if (!bookExist) {
+            return rejectResponse(res, 404, `Book not found or has been deleted`, false, null)
+        }
+
+        const record = await Book.findOneAndReplace({ _id: id }, data, { returnDocument: true, runValidators: true });
+
+        return res.status(200).json({ message: 'Book data updated', status: true, data: record });
+
+
+    } catch (error) {
+        return rejectResponse(res, 500, `Internal Server Error: ${error}`, false, null);
+    }
+
+}
+
+module.exports = { createBookController, retrieveBooksController, deleteBookController, updateBookController };

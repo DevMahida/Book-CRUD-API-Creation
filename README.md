@@ -1,11 +1,13 @@
 # Book CRUD API
 
-A backend REST API built with **Node.js**, **Express.js**, and **Mongoose** for managing book records in a local **MongoDB** database.
+A backend REST API built with **Node.js**, **Express.js**, and **Mongoose** for performing full CRUD (Create, Read, Update, Delete) operations on book records in a local **MongoDB** database.
 
-Currently implemented features:
-- Connect to a local MongoDB database (`book`)
-- Create a new book record
-- Retrieve all book records
+Implemented features:
+- Connect to a local MongoDB database (`learn-backend`)
+- Create a book entry
+- Retrieve all book entries
+- Update a book entry (full document replacement)
+- Delete a book entry by ID
 
 ---
 
@@ -26,16 +28,16 @@ Currently implemented features:
 Book-CRUD-API/
 ├── src/
 │   ├── config/
-│   │   └── db.config.js               # MongoDB connection setup (mongodb://localhost:27017/book)
+│   │   └── db.config.js               # MongoDB connection setup (mongodb://localhost:27017/learn-backend)
 │   ├── controllers/
 │   │   └── book/
-│   │       └── book.controller.js     # Request handlers for creating and retrieving books
+│   │       └── book.controller.js     # Request handlers for create, retrieve, update, and delete
 │   ├── models/
 │   │   └── book/
 │   │       └── book.model.js          # Mongoose schema & model ('books')
 │   ├── routes/
 │   │   ├── book/
-│   │   │   └── book.route.js          # Book endpoints (/create-book, /retrieve-books)
+│   │   │   └── book.route.js          # Book endpoints (/create-book, /retrieve-books, /update-book-data, /delete-book/:id)
 │   │   └── route.js                   # Main API router (mounts /book)
 │   ├── utils/
 │   │   └── response.service.js        # Helper for error/rejection JSON responses
@@ -54,7 +56,7 @@ Book-CRUD-API/
 Before running this project, make sure you have the following installed on your local machine:
 1. **Node.js & npm**
 2. **MongoDB Community Server** running locally on port `27017`
-3. **MongoDB Compass** (to inspect the `book` database and `books` collection)
+3. **MongoDB Compass** (to inspect the `learn-backend` database and `books` collection)
 4. **Postman** (to test the API endpoints)
 
 ---
@@ -71,7 +73,7 @@ Before running this project, make sure you have the following installed on your 
      ```text
      mongodb://localhost:27017
      ```
-   - The application connects to `mongodb://localhost:27017/book` and stores records in the `books` collection.
+   - The application connects to `mongodb://localhost:27017/learn-backend` and stores records in the `books` collection.
 
 3. **Start the Express server:**
    ```bash
@@ -112,9 +114,9 @@ Base URL: `http://localhost:3000`
     "desc": "A Handbook of Agile Software Craftsmanship"
   }
   ```
-  - `title` (`String`)
-  - `author` (`String`)
-  - `qty` (`Number`)
+  - `title` (`String`, required)
+  - `author` (`String`, required)
+  - `qty` (`Number`, required)
   - `desc` (`String`, optional)
 - **Success Response (`201 Created`):**
   ```json
@@ -142,6 +144,73 @@ Base URL: `http://localhost:3000`
     "message": "Data Retrieved",
     "status": true,
     "data": []
+  }
+  ```
+
+### 4. Update a Book
+- **Method:** `PUT`
+- **URL:** `http://localhost:3000/api/book/update-book-data?id=<book_id>`
+- **Query Parameter:** `id` (MongoDB `_id` of the book)
+- **Headers:** `Content-Type: application/json` (or `application/x-www-form-urlencoded`)
+- **Body (raw JSON):**
+  > Uses `findOneAndReplace` with `runValidators: true`, so the entire book object must be sent rather than only a single field.
+  ```json
+  {
+    "title": "Clean Code (2nd Edition)",
+    "author": "Robert C. Martin",
+    "qty": 10,
+    "desc": "Updated description"
+  }
+  ```
+- **Success Response (`200 OK`):**
+  ```json
+  {
+    "message": "Book data updated",
+    "status": true,
+    "data": {
+      "_id": "...",
+      "title": "Clean Code (2nd Edition)",
+      "author": "Robert C. Martin",
+      "qty": 10,
+      "desc": "Updated description",
+      "__v": 0
+    }
+  }
+  ```
+- **Not Found (`404 Not Found`):**
+  ```json
+  {
+    "message": "Book not found or has been deleted",
+    "status": false,
+    "data": null
+  }
+  ```
+
+### 5. Delete a Book
+- **Method:** `DELETE`
+- **URL:** `http://localhost:3000/api/book/delete-book/:id`
+- **Path Parameter:** `id` (MongoDB `_id` of the book)
+- **Success Response (`200 OK`):**
+  ```json
+  {
+    "message": "Book data deleted!",
+    "status": true,
+    "data": {
+      "_id": "...",
+      "title": "Clean Code (2nd Edition)",
+      "author": "Robert C. Martin",
+      "qty": 10,
+      "desc": "Updated description",
+      "__v": 0
+    }
+  }
+  ```
+- **Not Found (`404 Not Found`):**
+  ```json
+  {
+    "message": "Invalid ID or Record is already been deleted!",
+    "status": false,
+    "data": null
   }
   ```
 
