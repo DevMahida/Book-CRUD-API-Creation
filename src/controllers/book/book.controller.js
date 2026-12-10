@@ -7,7 +7,7 @@ const createBookController = async (req, res) => {
 
         console.log("Book Creation API");
 
-        const data = req.body;
+        const data = req.body; // 
 
         if (data.title == "") {
             return rejectResponse(res, 400, "Title Required", false, null)
@@ -43,7 +43,7 @@ const retrieveBooksController = async (req, res) => {
 
         const books = await Book.find();
 
-        return res.status(200).json({ message: "Data Retrieved", status: true, data: books })
+        return res.status(200).json({ message: "Data Retrieved", status: true, data: books });
 
     } catch (error) {
         return rejectResponse(res, 500, `Server Error:- ${error}`, false, null)

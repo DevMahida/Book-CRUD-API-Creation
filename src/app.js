@@ -1,7 +1,7 @@
 const express = require('express');
-const routes = require('./routes/route');
-const db = require('./config/db.config');
 const bodyParser = require('body-parser');
+const db = require('./config/db.config');
+const routes = require('./routes/route');
 
 const app = express();
 

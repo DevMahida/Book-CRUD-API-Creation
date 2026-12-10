@@ -276,7 +276,7 @@ Base URL: `http://localhost:3000`
 
 ## Video Explanation
 
-> *Video explanation link coming soon.*
+> *[Video Explaination](https://www.loom.com/share/c975ebbc25e4428dbe1cd88a9dfbf4ca)*
 
 ---
 
