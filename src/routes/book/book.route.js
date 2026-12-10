@@ -1,5 +1,5 @@
 const express = require('express');
-const { createBookController, retrieveBooksController, deleteBookController, updateBookController } = require('../../controllers/book/book.controller');
+const { createBookController, retrieveBooksController, retrieveSingleBookController, deleteBookController, updateBookController, updateBookQtyController } = require('../../controllers/book/book.controller');
 
 const route = express.Router();
 
@@ -9,8 +9,14 @@ route.post('/create-book', createBookController);
 // retirve books data
 route.get('/retrieve-books', retrieveBooksController);
 
+// retrieve single book data
+route.get('/retrieve-book/:id', retrieveSingleBookController)
+
 //update book detials
 route.put('/update-book-data', updateBookController);
+
+// update book qty field
+route.patch('/update-book-qty', updateBookQtyController);
 
 // delete book entry
 route.delete('/delete-book/:id', deleteBookController);

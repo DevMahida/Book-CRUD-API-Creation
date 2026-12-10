@@ -6,7 +6,9 @@ Implemented features:
 - Connect to a local MongoDB database (`learn-backend`)
 - Create a book entry
 - Retrieve all book entries
+- Retrieve a single book entry by ID
 - Update a book entry (full document replacement)
+- Update a book's quantity (`qty`)
 - Delete a book entry by ID
 
 ---
@@ -37,7 +39,7 @@ Book-CRUD-API/
 │   │       └── book.model.js          # Mongoose schema & model ('books')
 │   ├── routes/
 │   │   ├── book/
-│   │   │   └── book.route.js          # Book endpoints (/create-book, /retrieve-books, /update-book-data, /delete-book/:id)
+│   │   │   └── book.route.js          # Book endpoints (/create-book, /retrieve-books, /retrieve-book/:id, /update-book-data, /update-book-qty, /delete-book/:id)
 │   │   └── route.js                   # Main API router (mounts /book)
 │   ├── utils/
 │   │   └── response.service.js        # Helper for error/rejection JSON responses
@@ -147,13 +149,33 @@ Base URL: `http://localhost:3000`
   }
   ```
 
-### 4. Update a Book
+### 4. Retrieve a Single Book
+- **Method:** `GET`
+- **URL:** `http://localhost:3000/api/book/retrieve-book/:id`
+- **Path Parameter:** `id` (MongoDB `_id` of the book)
+- **Success Response (`200 OK`):**
+  ```json
+  {
+    "message": "Single Book Data Retrieved",
+    "status": true,
+    "data": {
+      "_id": "...",
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "qty": 5,
+      "desc": "A Handbook of Agile Software Craftsmanship",
+      "__v": 0
+    }
+  }
+  ```
+
+### 5. Update a Book
 - **Method:** `PUT`
 - **URL:** `http://localhost:3000/api/book/update-book-data?id=<book_id>`
 - **Query Parameter:** `id` (MongoDB `_id` of the book)
 - **Headers:** `Content-Type: application/json` (or `application/x-www-form-urlencoded`)
 - **Body (raw JSON):**
-  > Uses `findOneAndReplace` with `runValidators: true`, so the entire book object must be sent rather than only a single field.
+  > Uses `findOneAndReplace` with `returnDocument: 'after'` and `runValidators: true`, so the entire book object must be sent rather than only a single field.
   ```json
   {
     "title": "Clean Code (2nd Edition)",
@@ -186,7 +208,43 @@ Base URL: `http://localhost:3000`
   }
   ```
 
-### 5. Delete a Book
+### 6. Update Book Quantity
+- **Method:** `PATCH`
+- **URL:** `http://localhost:3000/api/book/update-book-qty?id=<book_id>`
+- **Query Parameter:** `id` (MongoDB `_id` of the book)
+- **Headers:** `Content-Type: application/json` (or `application/x-www-form-urlencoded`)
+- **Body (raw JSON):**
+  ```json
+  {
+    "qty": 15
+  }
+  ```
+- **Success Response (`200 OK`):**
+  ```json
+  {
+    "message": "Book Qty updated",
+    "status": true,
+    "data": {
+      "_id": "...",
+      "title": "Clean Code (2nd Edition)",
+      "author": "Robert C. Martin",
+      "qty": 15,
+      "desc": "Updated description",
+      "__v": 0
+    }
+  }
+  ```
+- **Validation Error (`400 Bad Request`):** Returned when `qty` is `undefined` or `<= 0` (`"Qty required"`).
+- **Not Found (`404 Not Found`):**
+  ```json
+  {
+    "message": "Book not found or has been deleted",
+    "status": false,
+    "data": null
+  }
+  ```
+
+### 7. Delete a Book
 - **Method:** `DELETE`
 - **URL:** `http://localhost:3000/api/book/delete-book/:id`
 - **Path Parameter:** `id` (MongoDB `_id` of the book)
@@ -213,6 +271,12 @@ Base URL: `http://localhost:3000`
     "data": null
   }
   ```
+
+---
+
+## Video Explanation
+
+> *Video explanation link coming soon.*
 
 ---
 
