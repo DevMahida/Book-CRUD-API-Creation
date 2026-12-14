@@ -1,4 +1,4 @@
-# Book CRUD API
+# Book Management System
 
 A backend REST API built with **Node.js**, **Express.js**, and **Mongoose** for performing full CRUD (Create, Read, Update, Delete) operations on book records in a local **MongoDB** database.
 
